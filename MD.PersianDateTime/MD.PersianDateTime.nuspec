@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ساخت بسته (پس از بیلد پروژه در حالت Release):
+  nuget pack MD.PersianDateTime.nuspec -OutputDirectory bin\Release
+  هنگام تغییر نسخه، مقدار version را همراه با Properties\AssemblyInfo.cs به روز کنید.
+-->
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>MD.PersianDateTime</id>
+    <version>4.7.0</version>
+    <title>MD.PersianDateTime</title>
+    <authors>Mohammad Dayyan</authors>
+    <owners>Mohammad Dayyan</owners>
+    <license type="expression">MIT</license>
+    <icon>PersianDateTime.png</icon>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/Mds92/MD.PersianDateTime</projectUrl>
+    <repository type="git" url="https://github.com/Mds92/MD.PersianDateTime" />
+    <description>A C# library to use PersianCalendar as easy as DateTime (.NET Framework 2.0 and later). For new projects use MD.PersianDateTime.Standard.</description>
+    <releaseNotes>Bug fixes</releaseNotes>
+    <copyright>Mohammad Dayyan - @mds1401</copyright>
+    <tags>c# .net-framework persiandatetime datetime calendar</tags>
+    <dependencies>
+      <group targetFramework="net20" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="bin\Release\MD.PersianDateTime.dll" target="lib\net20" />
+    <file src="bin\Release\MD.PersianDateTime.pdb" target="lib\net20" />
+    <file src="bin\Release\MD.PersianDateTime.XML" target="lib\net20\MD.PersianDateTime.xml" />
+    <file src="..\MD.PersianDateTime.Standard\Icon\PersianDateTime.png" target="" />
+    <file src="..\README.md" target="" />
+  </files>
+</package>

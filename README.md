@@ -94,7 +94,7 @@ DateTime gregorian = date;                          // 2026-11-26 14:35:00
 ### سازنده‌ها
 
 ```csharp
-// از روی DateTime میلادی
+//‎ از روی DateTime میلادی
 var p1 = new PersianDateTime(DateTime.Now);
 
 // از روی DateTime قابل نال؛ اگر null باشد، MinValue ساخته می‌شود
@@ -196,7 +196,7 @@ PersianDateTime.TryParse("1405.09.05", out var d, @"\."); // true، با جدا�
 این دو overload، عکس متدهای `ToShortDateInt()` و `ToLongDateTimeInt()` هستند و برای ذخیره تاریخ به شکل عدد در دیتابیس مناسب‌اند:
 
 ```csharp
-// عدد ۸ رقمی با قالب yyyyMMdd
+//‎ عدد ۸ رقمی با قالب yyyyMMdd
 var d1 = PersianDateTime.Parse(14050905);               // 1405/09/05 00:00:00
 
 // عدد ۱۷ رقمی (long) با قالب yyyyMMddHHmmssfff
@@ -647,7 +647,7 @@ Convert.ToBoolean(boxed);    // true  (برای MinValue مقدار false)
 ## متدهای کمکی
 
 ```csharp
-// تشخیص تقریبی تاریخ میلادی در یک رشته
+//‎ تشخیص تقریبی تاریخ میلادی در یک رشته
 PersianDateTime.IsChristianDate("2024-05-01");      // true
 PersianDateTime.IsChristianDate("Monday 5 May");    // true
 PersianDateTime.IsChristianDate("10:30 PM");        // true

@@ -13,6 +13,7 @@
     <FileVersion>2.7.0</FileVersion>
     <Version>2.7.0</Version>
     <PackageIcon>PersianDateTime.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIconUrl />
     <Company>Mohammad Dayyan</Company>
     <Authors>Mohammad Dayyan</Authors>
@@ -34,6 +35,10 @@
 
   <ItemGroup>
     <None Include="Icon\PersianDateTime.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="..\README.md">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
