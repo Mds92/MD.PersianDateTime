@@ -65,7 +65,7 @@ Install-Package MD.PersianDateTime.Standard
 Install-Package MD.PersianDateTime
 ```
 
-> همه مثال‌های این راهنما با نسخه Standard نوشته شده‌اند و `using MD.PersianDateTime.Standard;` را فرض می‌کنند. در نسخه دات‌نت فریم‌ورک فضای نام `MD.PersianDateTime` است و چند متد وجود ندارد (جزئیات در بخش [تفاوت دو نسخه](#تفاوت-دو-نسخه)).
+> همه مثال‌های این راهنما با نسخه Standard نوشته شده‌اند و `using MD.PersianDateTime.Standard;` را فرض می‌کنند. در نسخه دات‌نت فریم‌ورک فضای نام `MD.PersianDateTime` است (جزئیات در بخش [تفاوت دو نسخه](#تفاوت-دو-نسخه)).
 
 ## شروع سریع
 
@@ -374,7 +374,7 @@ p.AddDays(1).ToShortDateString();   // ۱۴۰۵/۰۹/۰۶  (تنظیم حفظ م
 ```
 
 - تمام متدها و پراپرتی‌های رشته‌ای (`ToString`، `To...String`، `TimeOfDay`، `LongTimeOfDay`، `ShortTimeOfDay` و `ElapsedTime`) از این تنظیم پیروی می‌کنند. خروجی‌های عددی طبیعتاً تغییری نمی‌کنند.
-- متدهای `Add...`، `Add`، `SetTime`، پراپرتی `Date` و عملگر `+` مقدار `PersianNumber` را به نتیجه منتقل می‌کنند. سایر متدهایی که نمونه جدید می‌سازند (مانند `Parse`، `Now`، `GetFirstDayOfWeek` و `ToUniversalTime`) با مقدار پیش‌فرض `false` شروع می‌کنند.
+- متدهای `Add...`، `Add`، `SetTime`، `ToUniversalTime`، `GetFirstDayOfWeek`، `GetPersianWeekend`، `GetPersianDateOfLastDayOfMonth`، `GetPersianDateOfLastDayOfYear` و `GetStartDayOfRamadan`، پراپرتی `Date` و عملگر `+` مقدار `PersianNumber` را به نتیجه منتقل می‌کنند. نمونه‌هایی که با سازنده، `Parse`، `TryParse`، `Now`، `Today`، `MinValue` یا `MaxValue` ساخته می‌شوند با مقدار پیش‌فرض `false` شروع می‌کنند.
 - چون `PersianDateTime` یک `struct` است، ابتدا آن را در یک متغیر بریزید و سپس پراپرتی را تنظیم کنید. عبارت `PersianDateTime.Now.PersianNumber = true;` کامپایل نمی‌شود.
 
 ## محاسبات تاریخ
@@ -622,7 +622,7 @@ int seconds = now.ToEpochTime();                  // ثانیه‌های گذش�
 int unixTimestamp = now.ToUniversalTime().ToEpochTime();
 ```
 
-> متد `ToEpochTime()` منطقه زمانی را تبدیل نمی‌کند و مستقیماً از مقدار ذخیره‌شده محاسبه می‌کند؛ برای Unix timestamp واقعی ابتدا `ToUniversalTime()` را صدا بزنید. نوع خروجی `int` است و فقط تا ژانویه 2038 معتبر است. این دو متد فقط در نسخه Standard وجود دارند.
+> متد `ToEpochTime()` منطقه زمانی را تبدیل نمی‌کند و مستقیماً از مقدار ذخیره‌شده محاسبه می‌کند؛ برای Unix timestamp واقعی ابتدا `ToUniversalTime()` را صدا بزنید. نوع خروجی `int` است و فقط تا ژانویه 2038 معتبر است.
 
 ### پیاده‌سازی IConvertible
 
@@ -667,9 +667,9 @@ PersianDateTime.IsSqlDateTime(DateTime.Now);        // true
 |---|---|---|
 | فضای نام | `MD.PersianDateTime.Standard` | `MD.PersianDateTime` |
 | حداقل پلتفرم | دات‌نت استاندارد 2.0 | دات‌نت فریم‌ورک 2.0 |
-| متد `ToUniversalTime()` | دارد | ندارد |
-| متد `ToEpochTime()` | دارد | ندارد |
-| متد `GetDifferenceQuarter()` | دارد | ندارد |
+| نام پارامتر میلی‌ثانیه (فقط در آرگومان‌های نام‌دار مهم است) | `millisecond` در `SetTime` و `milliseconds` در سازنده هفت‌پارامتری | `milliseconds` در `SetTime` و `millisecond` در سازنده هفت‌پارامتری |
+
+مجموعه متدها و پراپرتی‌های عمومی دو نسخه یکسان است.
 
 توسعه فعال روی نسخه Standard انجام می‌شود و اصلاحات جدید ابتدا در این نسخه اعمال می‌شوند؛ برای پروژه‌های جدید از همین نسخه استفاده کنید.
 

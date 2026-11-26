@@ -1016,6 +1016,23 @@ namespace MD.PersianDateTime
         private static readonly List<string> PmAm = new List<string> { "pm", "am" };
 
         /// <summary>
+        /// تبدیل به ساعت گرینویچ
+        /// </summary>
+        public PersianDateTime ToUniversalTime()
+        {
+            return new PersianDateTime(_dateTime.ToUniversalTime(), PersianNumber);
+        }
+
+        /// <summary>
+        /// دریافت تعداد ثانیه های سپری شده از 1970/01/01 میلادی (Unix epoch)
+        /// </summary>
+        public int ToEpochTime()
+        {
+            var timeSpan = _dateTime - new DateTime(1970, 1, 1);
+            return (int)timeSpan.TotalSeconds;
+        }
+
+        /// <summary>
         /// فرمت های که پشتیبانی می شوند
         /// <para />
         /// yyyy: سال چهار رقمی
@@ -1585,6 +1602,24 @@ namespace MD.PersianDateTime
                     break;
             }
             return monthName;
+        }
+
+        #endregion
+
+        #region GetDifferentMonths Base On Seasons
+
+        /// <summary>
+        /// اختلاف بین دو تاریخ بر حسب فصول شمسی
+        /// <para />
+        /// تعداد فصل هایی که بین دو تاریخ قرار دارند را با احتساب فصل هر دو تاریخ برمی گرداند،
+        /// بنابراین دو تاریخ در یک فصل مقدار 1 و دو تاریخ در دو فصل پشت سر هم مقدار 2 دارند
+        /// </summary>
+        public int GetDifferenceQuarter(DateTime targetDateTime)
+        {
+            var target = new PersianDateTime(targetDateTime);
+            var seasonIndex = Year * 4 + (Month - 1) / 3;
+            var targetSeasonIndex = target.Year * 4 + (target.Month - 1) / 3;
+            return Math.Abs(targetSeasonIndex - seasonIndex) + 1;
         }
 
         #endregion

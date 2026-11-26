@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>MD.PersianDateTime.Test</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    پروژه MD.PersianDateTime برای دات‌نت فریم‌ورک 2.0 است و با dotnet CLI بیلد نمی‌شود
+    (reference assembly های v2.0 در SDK وجود ندارند)؛ به همین دلیل به جای ProjectReference
+    سورس همان پروژه در این پروژه تست کامپایل می‌شود و تست‌ها روی CLR دات‌نت فریم‌ورک اجرا می‌شوند.
+  -->
+  <ItemGroup>
+    <Compile Include="..\MD.PersianDateTime\**\*.cs"
+             Exclude="..\MD.PersianDateTime\Properties\**;..\MD.PersianDateTime\bin\**;..\MD.PersianDateTime\obj\**"
+             LinkBase="Source" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>
