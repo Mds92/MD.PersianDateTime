@@ -7,7 +7,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
     <id>MD.PersianDateTime</id>
-    <version>4.7.0</version>
+    <version>4.8.0</version>
     <title>MD.PersianDateTime</title>
     <authors>Mohammad Dayyan</authors>
     <owners>Mohammad Dayyan</owners>
@@ -17,7 +17,7 @@
     <projectUrl>https://github.com/Mds92/MD.PersianDateTime</projectUrl>
     <repository type="git" url="https://github.com/Mds92/MD.PersianDateTime" />
     <description>A C# library to use PersianCalendar as easy as DateTime (.NET Framework 2.0 and later). For new projects use MD.PersianDateTime.Standard.</description>
-    <releaseNotes>Bug fixes</releaseNotes>
+    <releaseNotes>Added ToUniversalTime, ToEpochTime and GetDifferenceQuarter methods (same as MD.PersianDateTime.Standard).</releaseNotes>
     <copyright>Mohammad Dayyan - @mds1401</copyright>
     <tags>c# .net-framework persiandatetime datetime calendar</tags>
     <dependencies>
