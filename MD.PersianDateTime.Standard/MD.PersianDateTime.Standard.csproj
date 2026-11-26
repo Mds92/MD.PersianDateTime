@@ -9,14 +9,14 @@
     <RepositoryUrl>https://github.com/Mds92/MD.PersianDateTime</RepositoryUrl>
     <PackageTags>c# .net-standard persiandatetime datetime calendar</PackageTags>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <AssemblyVersion>2.6.0</AssemblyVersion>
-    <FileVersion>2.6.0</FileVersion>
-    <Version>2.6.0</Version>
+    <AssemblyVersion>2.7.0</AssemblyVersion>
+    <FileVersion>2.7.0</FileVersion>
+    <Version>2.7.0</Version>
     <PackageIcon>PersianDateTime.png</PackageIcon>
     <PackageIconUrl />
     <Company>Mohammad Dayyan</Company>
     <Authors>Mohammad Dayyan</Authors>
-    <PackageReleaseNotes>Culture Improvements</PackageReleaseNotes>
+    <PackageReleaseNotes>Bug fixes and full unit test coverage</PackageReleaseNotes>
     <Title>MD.PersianDateTime.Standard</Title>
     <LangVersion>preview</LangVersion>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>

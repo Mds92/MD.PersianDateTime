@@ -121,11 +121,9 @@ namespace MD.PersianDateTime
                     case DayOfWeek.Friday:
                         persianDayOfWeek = PersianDayOfWeek.Friday;
                         break;
-                    case DayOfWeek.Saturday:
+                    default: // DayOfWeek.Saturday
                         persianDayOfWeek = PersianDayOfWeek.Saturday;
                         break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
                 }
                 return persianDayOfWeek;
             }
@@ -138,24 +136,20 @@ namespace MD.PersianDateTime
         {
             get
             {
-                if (_dateTime <= DateTime.MinValue) return 12;
+                if (_dateTime <= DateTime.MinValue) return 0;
                 return PersianCalendar.GetHour(_dateTime);
             }
         }
 
         /// <summary>
-        /// ساعت دو رقمی
+        /// ساعت در قالب 12 ساعته (1 تا 12)
         /// </summary>
         public int ShortHour
         {
             get
             {
-                int shortHour;
-                if (Hour > 12)
-                    shortHour = Hour - 12;
-                else
-                    shortHour = Hour;
-                return shortHour;
+                var shortHour = Hour % 12;
+                return shortHour == 0 ? 12 : shortHour;
             }
         }
 
@@ -222,15 +216,9 @@ namespace MD.PersianDateTime
                         days = 30;
                         break;
 
-                    case 12:
-                        {
-                            if (IsLeapYear) days = 30;
-                            else days = 29;
-                            break;
-                        }
-
-                    default:
-                        throw new Exception("Month number is wrong !!!");
+                    default: // ماه 12
+                        days = IsLeapYear ? 30 : 29;
+                        break;
                 }
                 return days;
             }
@@ -465,17 +453,7 @@ namespace MD.PersianDateTime
         /// <summary>
         /// تاریخ بدون احتساب زمان
         /// </summary>
-        public PersianDateTime Date
-        {
-            get
-            {
-                var persianDateTime = new PersianDateTime(Year, Month, Day)
-                {
-                    PersianNumber = PersianNumber
-                };
-                return persianDateTime;
-            }
-        }
+        public PersianDateTime Date => new PersianDateTime(_dateTime.Date, PersianNumber);
 
         /// <summary>
         /// حداقل مقدار
@@ -505,7 +483,7 @@ namespace MD.PersianDateTime
         /// مقدار دهی اولیه با استفاده از دیت تایم میلادی
         /// </summary>
         /// <param name="dateTime">DateTime</param>
-        /// <param name="persianNumber">آیا اعداد در خروجی های این آبجکت به صورت فارسی نمایش داده شوند یا فارسی؟</param>
+        /// <param name="persianNumber">آیا اعداد در خروجی های این آبجکت به صورت فارسی نمایش داده شوند یا انگلیسی؟</param>
         private PersianDateTime(DateTime dateTime, bool persianNumber)
             : this()
         {
@@ -612,8 +590,8 @@ namespace MD.PersianDateTime
             public static KeyValuePair<int, string> یکشنبه => new KeyValuePair<int, string>((int)DayOfWeek.Sunday, "یکشنبه");
             public static KeyValuePair<int, string> دوشنبه => new KeyValuePair<int, string>((int)DayOfWeek.Monday, "دوشنبه");
             public static KeyValuePair<int, string> سه_شنبه => new KeyValuePair<int, string>((int)DayOfWeek.Tuesday, "سه شنبه");
-            public static KeyValuePair<int, string> چهارشنبه => new KeyValuePair<int, string>((int)DayOfWeek.Thursday, "چهارشنبه");
-            public static KeyValuePair<int, string> پنجشنبه => new KeyValuePair<int, string>((int)DayOfWeek.Wednesday, "پنج شنبه");
+            public static KeyValuePair<int, string> چهارشنبه => new KeyValuePair<int, string>((int)DayOfWeek.Wednesday, "چهارشنبه");
+            public static KeyValuePair<int, string> پنجشنبه => new KeyValuePair<int, string>((int)DayOfWeek.Thursday, "پنج شنبه");
             public static KeyValuePair<int, string> جمعه => new KeyValuePair<int, string>((int)DayOfWeek.Friday, "جمعه");
         }
 
@@ -726,8 +704,7 @@ namespace MD.PersianDateTime
         /// </summary>
         public static PersianDateTime operator +(PersianDateTime persianDateTime1, TimeSpan timeSpanToAdd)
         {
-            DateTime dateTime1 = persianDateTime1;
-            return new PersianDateTime(dateTime1.Add(timeSpanToAdd));
+            return persianDateTime1.Add(timeSpanToAdd);
         }
 
         /// <summary>
@@ -760,8 +737,7 @@ namespace MD.PersianDateTime
         /// <inheritdoc />
         public bool Equals(PersianDateTime other)
         {
-            return Year == other.Year && Month == other.Month && Day == other.Day &&
-                Hour == other.Hour && Minute == other.Minute && Second == other.Second && Millisecond == other.Millisecond;
+            return _dateTime == other._dateTime;
         }
 
         /// <inheritdoc />
@@ -786,14 +762,16 @@ namespace MD.PersianDateTime
             var result = new List<PersianDateTime>();
             var hijriCalendar = new HijriCalendar { HijriAdjustment = hijriAdjustment };
 
-            var currentHijriYear = hijriCalendar.GetYear(_dateTime);
+            // سال شمسی ممکن است با دو یا سه سال قمری همپوشانی داشته باشد
+            var firstHijriYear = hijriCalendar.GetYear(new PersianDateTime(Year, 1, 1).ToDateTime());
+            var lastHijriYear = hijriCalendar.GetYear(GetPersianDateOfLastDayOfYear().ToDateTime());
 
-            var startDayOfRamadan1 = new PersianDateTime(hijriCalendar.ToDateTime(currentHijriYear, 9, 1, 0, 0, 0, 0));
-            result.Add(startDayOfRamadan1);
-
-            var startDayOfRamadan2 = new PersianDateTime(hijriCalendar.ToDateTime(++currentHijriYear, 9, 1, 0, 0, 0, 0));
-            if (startDayOfRamadan1.Year == startDayOfRamadan2.Year)
-                result.Add(startDayOfRamadan2);
+            for (var hijriYear = firstHijriYear; hijriYear <= lastHijriYear; hijriYear++)
+            {
+                var startDayOfRamadan = new PersianDateTime(hijriCalendar.ToDateTime(hijriYear, 9, 1, 0, 0, 0, 0), PersianNumber);
+                if (startDayOfRamadan.Year == Year)
+                    result.Add(startDayOfRamadan);
+            }
 
             return result.ToArray();
         }
@@ -803,7 +781,7 @@ namespace MD.PersianDateTime
         /// </summary>
         public PersianDateTime GetPersianDateOfLastDayOfMonth()
         {
-            return new PersianDateTime(Year, Month, GetMonthDays);
+            return new PersianDateTime(Year, Month, GetMonthDays) { PersianNumber = PersianNumber };
         }
 
         /// <summary>
@@ -811,7 +789,7 @@ namespace MD.PersianDateTime
         /// </summary>
         public PersianDateTime GetPersianDateOfLastDayOfYear()
         {
-            return new PersianDateTime(Year, 12, IsLeapYear ? 30 : 29);
+            return new PersianDateTime(Year, 12, IsLeapYear ? 30 : 29) { PersianNumber = PersianNumber };
         }
 
         /// <summary>
@@ -830,7 +808,9 @@ namespace MD.PersianDateTime
                 second = "0",
                 milliseconds = "0";
             var amPmEnum = AmPmEnum.None;
-            var containMonthSeparator = Regex.IsMatch(persianDateTimeInString, dateSeparatorPattern);
+            // بک اسلش همیشه به عنوان جدا کننده تاریخ در نظر گرفته می شود و پایین تر به - تبدیل می شود
+            var containMonthSeparator = persianDateTimeInString.IndexOf('\\') > -1 ||
+                                        Regex.IsMatch(persianDateTimeInString, dateSeparatorPattern);
 
             persianDateTimeInString = ToEnglishNumber(persianDateTimeInString.Replace("&nbsp;", " ").Replace(" ", "-").Replace("\\", "-"));
             persianDateTimeInString = Regex.Replace(persianDateTimeInString, dateSeparatorPattern, "-");
@@ -925,9 +905,13 @@ namespace MD.PersianDateTime
             {
                 case AmPmEnum.PM:
                     if (numericHour < 12)
-                        numericHour = numericHour + 12;
+                        numericHour += 12;
                     break;
                 case AmPmEnum.AM:
+                    // 12 قبل از ظهر یعنی نیمه شب
+                    if (numericHour == 12)
+                        numericHour = 0;
+                    break;
                 case AmPmEnum.None:
                     break;
             }
@@ -998,7 +982,7 @@ namespace MD.PersianDateTime
         public static PersianDateTime Parse(long numericPersianDateTime)
         {
             if (numericPersianDateTime.ToString(CultureInfo.InvariantCulture).Length != 17)
-                throw new InvalidCastException("Numeric persian date time must have a format like 1396122310223246.");
+                throw new InvalidCastException("Numeric persian date time must have a format like 13961223102232461.");
             var year = numericPersianDateTime / 10000000000000;
             var month = numericPersianDateTime / 100000000000 % 100;
             var day = numericPersianDateTime / 1000000000 % 100;
@@ -1050,13 +1034,13 @@ namespace MD.PersianDateTime
         /// <para />
         /// d: عدد یک رقمی روز ماه
         /// <para />
-        /// HH: ساعت دو رقمی با فرمت 00 تا 24
+        /// HH: ساعت دو رقمی با فرمت 00 تا 23
         /// <para />
-        /// H: ساعت یک رقمی با فرمت 0 تا 24
+        /// H: ساعت یک رقمی با فرمت 0 تا 23
         /// <para />
-        /// hh: ساعت دو رقمی با فرمت 00 تا 12
+        /// hh: ساعت دو رقمی با فرمت 01 تا 12
         /// <para />
-        /// h: ساعت یک رقمی با فرمت 0 تا 12
+        /// h: ساعت یک رقمی با فرمت 1 تا 12
         /// <para />
         /// mm: عدد دو رقمی دقیقه
         /// <para />
@@ -1114,7 +1098,7 @@ namespace MD.PersianDateTime
         /// </summary>
         public static bool IsChristianDate(string inputString)
         {
-            inputString = inputString.ToLower();
+            inputString = inputString.ToLowerInvariant();
             bool result;
 
             foreach (var gregorianWeekDayName in GregorianWeekDayNames)
@@ -1179,7 +1163,7 @@ namespace MD.PersianDateTime
         /// </summary>
         public string ToShortDate1String()
         {
-            var result = $"{GetShortDayOfWeekName} {Day:00} {GetLongMonthName} {GetShortYear}";
+            var result = $"{GetShortDayOfWeekName} {Day:00} {GetLongMonthName} {GetShortYear:00}";
             if (!PersianNumber) return result;
             return ToPersianNumber(result);
         }
@@ -1197,7 +1181,7 @@ namespace MD.PersianDateTime
         /// <summary>
         /// نمایش تاریخ و ساعت تا دقت میلی ثانیه به صورت عدد
         /// <para />
-        /// 1396122310324655
+        /// 13961223103246550
         /// </summary>
         public long ToLongDateTimeInt()
         {
@@ -1295,32 +1279,20 @@ namespace MD.PersianDateTime
         /// </summary>
         public string ElapsedTime()
         {
-            var persianDateTimeNow = new PersianDateTime(DateTime.Now);
-            var timeSpan = persianDateTimeNow - _dateTime;
+            var timeSpan = DateTime.Now - _dateTime;
             if (timeSpan.TotalDays > 90)
                 return ToShortDateTimeString();
 
-            var result = string.Empty;
+            // مقادیر به سمت پایین گرد می شوند تا مثلا 59.6 دقیقه به صورت 60 دقیقه نمایش داده نشود
+            string result;
             if (timeSpan.TotalDays > 30)
-            {
-                var month = timeSpan.TotalDays / 30;
-                if (month > 0)
-                    result = $"{month:0} ماه قبل";
-            }
+                result = $"{(int)(timeSpan.TotalDays / 30)} ماه قبل";
             else if (timeSpan.TotalDays >= 1)
-            {
-                result = $"{timeSpan.TotalDays:0} روز قبل";
-            }
+                result = $"{(int)timeSpan.TotalDays} روز قبل";
             else if (timeSpan.TotalHours >= 1)
-            {
-                result = $"{timeSpan.TotalHours:0} ساعت قبل";
-            }
+                result = $"{(int)timeSpan.TotalHours} ساعت قبل";
             else
-            {
-                var minute = timeSpan.TotalMinutes;
-                if (minute <= 1) minute = 1;
-                result = $"{minute:0} دقیقه قبل";
-            }
+                result = $"{Math.Max(1, (int)timeSpan.TotalMinutes)} دقیقه قبل";
             if (!PersianNumber) return result;
             return ToPersianNumber(result);
         }
@@ -1338,7 +1310,9 @@ namespace MD.PersianDateTime
         /// </summary>
 	    public PersianDateTime SetTime(int hour, int minute, int second = 0, int milliseconds = 0)
         {
-            return new PersianDateTime(Year, Month, Day, hour, minute, second, milliseconds);
+            var date = _dateTime.Date;
+            var dateTime = new DateTime(date.Year, date.Month, date.Day, hour, minute, second, milliseconds, _dateTime.Kind);
+            return new PersianDateTime(dateTime, PersianNumber);
         }
 
         /// <summary>
@@ -1375,7 +1349,7 @@ namespace MD.PersianDateTime
                     monthName = "ربیع الثانی";
                     break;
                 case 5:
-                    monthName = "جمادل الاولی";
+                    monthName = "جمادی الاولی";
                     break;
                 case 6:
                     monthName = "جمادی الاخره";
@@ -1417,12 +1391,13 @@ namespace MD.PersianDateTime
         }
 
         /// <summary>
-        /// تعداد ماه اختلافی با تاریخ دیگری را بر میگرداند
+        /// تعداد ماه اختلافی با تاریخ دیگری را بر اساس ماه های شمسی بر میگرداند
         /// </summary>
         /// <returns>تعداد ماه</returns>
         public int MonthDifference(DateTime dateTime)
         {
-            return Math.Abs(dateTime.Month - _dateTime.Month + 12 * (dateTime.Year - _dateTime.Year));
+            var other = new PersianDateTime(dateTime);
+            return Math.Abs(other.Month - Month + 12 * (other.Year - Year));
         }
 
         /// <summary>
@@ -1494,7 +1469,7 @@ namespace MD.PersianDateTime
         /// </summary>
         public PersianDateTime GetFirstDayOfWeek()
         {
-            var persianDateTime = new PersianDateTime(_dateTime).Date;
+            var persianDateTime = Date;
             return persianDateTime.AddDays(PersianDayOfWeek.Saturday - persianDateTime.PersianDayOfWeek);
         }
 
@@ -1503,7 +1478,7 @@ namespace MD.PersianDateTime
         /// </summary>
         public PersianDateTime GetPersianWeekend()
         {
-            var persianDateTime = new PersianDateTime(_dateTime).Date;
+            var persianDateTime = Date;
             return persianDateTime.AddDays(PersianDayOfWeek.Friday - persianDateTime.PersianDayOfWeek);
         }
 
@@ -1518,7 +1493,7 @@ namespace MD.PersianDateTime
 
         private static string ToPersianNumber(string input)
         {
-            if (string.IsNullOrEmpty(input)) return null;
+            if (string.IsNullOrEmpty(input)) return input;
             input = input.Replace("ي", "ی").Replace("ك", "ک");
 
             //۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹
@@ -1538,7 +1513,7 @@ namespace MD.PersianDateTime
 
         private static string ToEnglishNumber(string input)
         {
-            if (string.IsNullOrEmpty(input)) return null;
+            if (string.IsNullOrEmpty(input)) return input;
             input = input.Replace("ي", "ی").Replace("ك", "ک");
 
             //۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹
@@ -1720,8 +1695,6 @@ namespace MD.PersianDateTime
                 case TypeCode.Object:
                     if (typeof(PersianDateTime) == conversionType)
                         return this;
-                    if (typeof(DateTime) == conversionType)
-                        return ToDateTime();
                     throw new InvalidCastException($"Conversion to a {conversionType.Name} is not supported.");
                 case TypeCode.SByte:
                     return ToSByte(provider);

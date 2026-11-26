@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.Reflection;
-using Xunit.Sdk;
+using Xunit.v3;
 
 namespace MD.PersianDateTime.Standard.Test;
 
@@ -12,7 +12,7 @@ public class UseCultureAttribute(string cultureName) : BeforeAfterTestAttribute
     private CultureInfo _originalCulture;
     private CultureInfo _originalUiCulture;
 
-    public override void Before(MethodInfo methodUnderTest)
+    public override void Before(MethodInfo methodUnderTest, IXunitTest test)
     {
         // ذخیره Culture فعلی
         _originalCulture = CultureInfo.CurrentCulture;
@@ -23,7 +23,7 @@ public class UseCultureAttribute(string cultureName) : BeforeAfterTestAttribute
         CultureInfo.CurrentUICulture = _testCulture;
     }
 
-    public override void After(MethodInfo methodUnderTest)
+    public override void After(MethodInfo methodUnderTest, IXunitTest test)
     {
         // بازگردانی به Culture قبلی
         if (_originalCulture != null)
