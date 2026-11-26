@@ -26,7 +26,6 @@
 - [تفاوت دو نسخه](#تفاوت-دو-نسخه)
 - [نکات مهم](#نکات-مهم)
 - [مرجع کامل API](#مرجع-کامل-api)
-- [توسعه و مشارکت](#توسعه-و-مشارکت)
 
 ## امکانات
 
@@ -707,15 +706,3 @@ PersianDateTime.IsSqlDateTime(DateTime.Now);        // true
 | تبدیل | `ToDateTime()`، `ToUniversalTime()`، `ToEpochTime()`، اعضای `IConvertible`، `GetObjectData` | [تبدیل به DateTime و انواع دیگر](#تبدیل-به-datetime-و-انواع-دیگر) |
 | بررسی‌ها | `IsChristianDate(string)`، `IsSqlDateTime(DateTime)` | [متدهای کمکی](#متدهای-کمکی) |
 | نوع‌های کمکی | شمارشی `PersianDayOfWeek` (شنبه = 0 تا جمعه = 6)، ساختار `HijriDateTime` | [خصوصیات](#خصوصیات) و [تاریخ هجری قمری](#تاریخ-هجری-قمری) |
-
-## توسعه و مشارکت
-
-برای ساخت و اجرای تست‌ها به SDK دات‌نت 10 نیاز دارید:
-
-```shell
-git clone https://github.com/Mds92/MD.PersianDateTime.git
-cd MD.PersianDateTime
-dotnet test
-```
-
-گزارش باگ، پیشنهاد و Pull Request در [مخزن گیت‌هاب](https://github.com/Mds92/MD.PersianDateTime) با کمال میل پذیرفته می‌شود.
